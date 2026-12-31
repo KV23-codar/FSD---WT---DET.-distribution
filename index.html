@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crew Details, Issue & Deposit Form</title>
+  <style>
+    :root {
+      --font-cambria: Cambria, "Times New Roman", serif;
+      --bg-grad-1: #eef4fb;
+      --bg-grad-2: #e3ecf7;
+      --card-bg: #ffffff;
+      --ink-dark: #1e293b;
+      --ink-muted: #475569;
+      --border-soft: #cbd5e1;
+      --primary: #0056b3;
+      --primary-dark: #003d82;
+      --success: #1f8a4c;
+      --success-dark: #166838;
+      --danger: #c82333;
+      --shadow-card: 0 12px 28px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-focus: 0 0 0 3px rgba(0, 86, 179, 0.16);
+    }
+
+    *, *::before, *::after {
+      font-family: var(--font-cambria) !important;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #f8fbff 0%, var(--bg-grad-1) 48%, var(--bg-grad-2) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px;
+      gap: 22px;
+      color: var(--ink-dark);
+    }
+
+    .form-container {
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+      padding: 26px 30px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-top: 5px solid var(--primary);
+      width: 470px;
+      max-width: 100%;
+    }
+
+    .form-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-header-row h3 { margin: 0; text-align: left; flex: 1; font-size: 19px; }
+
+    .back-btn {
+      padding: 7px 13px;
+      border: 1px solid #94a3b8;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--ink-dark);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    h2, h3 { text-align: center; color: #0f172a; margin-top: 0; margin-bottom: 18px; }
+    h2 { font-size: 23px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 6px; font-weight: bold; color: var(--ink-muted); font-size: 14px; }
+
+    input, select {
+      width: 100%;
+      padding: 10.5px 12px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 14.5px;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: var(--shadow-focus); }
+    input[type="text"], input[readonly] { text-transform: uppercase; }
+    input[readonly] { background-color: #f1f5f9; color: #334155; cursor: not-allowed; }
+    input:disabled { background-color: #e2e8f0; color: #64748b; cursor: not-allowed; }
+
+    #status-msg, #deposit-status-msg { font-size: 12.5px; margin-top: 5px; display: block; color: var(--primary); font-weight: bold; }
+    .button-group { display: flex; gap: 12px; margin-top: 20px; }
+
+    .action-btn {
+      flex: 1;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 9px;
+      font-size: 14.5px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .issue-btn { background: linear-gradient(180deg, #1d70d8 0%, var(--primary) 100%); }
+    .deposit-btn { background: linear-gradient(180deg, #2ca35d 0%, var(--success) 100%); }
+
+    #issueFormBox, #depositFormBox { display: none; }
+    #issueFormBox { border-top-color: var(--primary); }
+    #depositFormBox { border-top-color: var(--success); }
+
+    .crew-summary {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: #0f172a;
+      line-height: 1.65;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      text-transform: uppercase;
+    }
+
+    .option-group { display: flex; gap: 10px; }
+    .option-btn {
+      flex: 1;
+      padding: 10.5px;
+      border: 1.5px solid var(--primary);
+      background-color: #ffffff;
+      color: var(--primary);
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .option-btn.active { background: linear-gradient(180deg, #1d70d8 0%, var(--primary) 100%); color: #ffffff; }
+
+    .equipment-section {
+      margin-top: 18px;
+      padding: 16px 14px 12px;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .equipment-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .equip-btn {
+      padding: 8.5px 12px;
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      min-width: 114px;
+    }
+    .yes-no-select {
+      flex: 1;
+      min-width: 130px;
+      padding: 8.5px 10px;
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: bold;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+    }
+    .issued-readonly-input {
+      width: 110px !important;
+      padding: 8.5px !important;
+      border: 1.5px solid #94a3b8 !important;
+      font-size: 12.5px;
+      font-weight: bold;
+      background-color: #e2e8f0 !important;
+      border-radius: 8px !important;
+    }
+    .dynamic-input { flex: 1; min-width: 110px; padding: 8.5px 10px !important; border: 1.5px solid var(--primary) !important; border-radius: 8px !important; display: none; }
+    .saved-badge { font-size: 14px; color: var(--success); font-weight: bold; display: none; }
+
+    .submit-issue-btn, .submit-deposit-btn {
+      width: 100%;
+      padding: 12px;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      font-size: 15.5px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 16px;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.14);
+    }
+    .submit-issue-btn { background: linear-gradient(180deg, #1d70d8 0%, var(--primary-dark) 100%); }
+    .submit-deposit-btn { background: linear-gradient(180deg, #2ca35d 0%, var(--success-dark) 100%); }
+
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .popup-box {
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+      padding: 22px 24px;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .popup-title { font-size: 19px; font-weight: bold; margin-bottom: 10px; color: var(--success); }
+    .popup-title.error { color: var(--danger); }
+    .popup-body { font-size: 14.5px; color: #334155; line-height: 1.65; margin-bottom: 18px; text-align: left; }
+    .popup-close-btn { padding: 9.5px 20px; background: linear-gradient(180deg, #1d70d8 0%, var(--primary) 100%); color: #ffffff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+
+    .verify-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+    .verify-row .form-group { flex: 1; margin-bottom: 0; }
+    .otp-btn-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .otp-btn-row .submit-issue-btn { margin-top: 0; flex: 1; }
+    .force-otp-btn { padding: 11px 13px; background: linear-gradient(180deg, #64748b 0%, #475569 100%); color: #ffffff; border: none; border-radius: 9px; font-size: 13.5px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <!-- Top STOCK DISTRIBUTION + Crew Lookup + Form Access Verification -->
+  <div class="popup-overlay" id="gateOverlay" style="display:flex; flex-direction:column; gap:14px; background:radial-gradient(circle at top, #f8fbff 0%, #e6eef8 100%); z-index:3000; overflow-y:auto;">
+
+    <div class="popup-box" id="stockDistributionBox" style="text-align:left; padding:16px 20px; border-top:5px solid var(--primary);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16.5px; color:var(--primary); text-align:left;">STOCK DISTRIBUTION</h3>
+        <button type="button" class="back-btn" onclick="loadStockDistribution()">↻ Refresh</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="stockTable" style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:12.5px; text-align:center;">
+          <thead>
+            <tr style="background:#e0ecff; color:#0f172a;">
+              <th style="border:1px solid #cbd5e1; padding:7px 5px;">ITEM</th>
+              <th style="border:1px solid #cbd5e1; padding:7px 5px;">WALKI TALKI</th>
+              <th style="border:1px solid #cbd5e1; padding:7px 5px;">FSD</th>
+              <th style="border:1px solid #cbd5e1; padding:7px 5px;">DETONATOR</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:7px 6px; font-weight:bold; text-align:left; background:#f8fafc;">SUPPLIED FROM STORE</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px;" data-stock="sup-wt">0</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px;" data-stock="sup-fsd">0</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px;" data-stock="sup-det">0</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:7px 6px; font-weight:bold; text-align:left; background:#f8fafc;">ISSUED</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px;" data-stock="iss-wt">0</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px;" data-stock="iss-fsd">0</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px;" data-stock="iss-det">0</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:7px 6px; font-weight:bold; text-align:left; background:#f8fafc;">AVAILABLE</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px; font-weight:bold; color:var(--success);" data-stock="avl-wt">0</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px; font-weight:bold; color:var(--success);" data-stock="avl-fsd">0</td>
+              <td style="border:1px solid #cbd5e1; padding:7px 5px; font-weight:bold; color:var(--success);" data-stock="avl-det">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ASSET TRACKER -->
+    <div class="popup-box" id="gateCrewInfoBox" style="text-align:left; padding:16px 20px; border-top:5px solid var(--success);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16.5px; color:var(--success); text-align:left;">ASSET TRACKER</h3>
+        <span id="gate-crew-status" style="font-size:12.5px; color:var(--primary); font-weight:bold;"></span>
+      </div>
+      <table id="gateCrewTable" style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13.5px;">
+        <tbody>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:6px 8px; font-weight:bold; background:#f8fafc; width:38%;">CREW ID</td>
+            <td style="border:1px solid #cbd5e1; padding:4px;">
+              <input type="text" id="gateCrewId" maxlength="7" placeholder="SDL1234" style="padding:7px 8px; font-size:13.5px; text-transform:uppercase;">
+            </td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:6px 8px; font-weight:bold; background:#f8fafc;">CREW NAME</td>
+            <td style="border:1px solid #cbd5e1; padding:4px;">
+              <input type="text" id="gateCrewName" placeholder="नाम यहाँ आएगा" readonly style="padding:7px 8px; font-size:13.5px;">
+            </td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:6px 8px; font-weight:bold; background:#f8fafc;">DESIGNATION</td>
+            <td style="border:1px solid #cbd5e1; padding:4px;">
+              <input type="text" id="gateCrewDesignation" placeholder="डेजिग्नेशन यहाँ आएगा" readonly style="padding:7px 8px; font-size:13.5px;">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Form Access Verification -->
+    <div class="popup-box" style="text-align:left; border-top:5px solid #0f172a;">
+      <h3 style="margin-bottom:12px;">Form Access Verification</h3>
+      <div class="form-group">
+        <label for="gateEmail">1. Email (ID):</label>
+        <input type="email" id="gateEmail" placeholder="name@example.com" oninput="resetOtpVerificationState()">
+      </div>
+      <div class="otp-btn-row">
+        <button type="button" class="submit-issue-btn" onclick="requestEmailOtp(false)">Send OTP</button>
+        <button type="button" class="force-otp-btn" onclick="requestEmailOtp(true)">New OTP</button>
+      </div>
+      <div class="verify-row">
+        <div class="form-group">
+          <label for="gateOtp">2. OTP (24h):</label>
+          <input type="text" id="gateOtp" maxlength="6" inputmode="numeric" placeholder="6-digit OTP" oninput="handleOtpInputChange()" onchange="validateOtpBeforePin()">
+        </div>
+        <div class="form-group">
+          <label for="gateEmailPin">3. PIN [CCC]:</label>
+          <input type="password" id="gateEmailPin" maxlength="6" inputmode="numeric" placeholder="Daily PIN" disabled>
+        </div>
+      </div>
+      <button type="button" class="submit-deposit-btn" style="margin-top:0;" onclick="verifyOtpAndPinFinal()">Submit</button>
+      <div id="gateMsg" style="color:var(--danger); font-size:12.5px; font-weight:bold; min-height:18px; margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- मुख्य क्रू फॉर्म -->
+  <div class="form-container" id="crewFormBox">
+    <h2>Crew Information</h2>
+    <form id="crewForm" onsubmit="event.preventDefault(); fetchCrewDetails();">
+      <div class="form-group">
+        <label for="crewId">1. Crew ID (क्रू आईडी):</label>
+        <input type="text" id="crewId" maxlength="7" placeholder="SDL1234">
+        <span id="status-msg"></span>
+      </div>
+      <div class="form-group">
+        <label for="crewName">2. Crew Name (क्रू का नाम):</label>
+        <input type="text" id="crewName" placeholder="नाम यहाँ आएगा" readonly>
+      </div>
+      <div class="form-group">
+        <label for="crewDesignation">3. Designation (डेजिग्नेशन):</label>
+        <input type="text" id="crewDesignation" placeholder="डेजिग्नेशन यहाँ आएगा" readonly>
+      </div>
+      <div class="button-group">
+        <button type="button" class="action-btn issue-btn" onclick="openMainStartPage()">MAIN PAGE</button>
+        <button type="button" class="action-btn deposit-btn" onclick="openDepositForm()">DEPOSIT FORM</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- डिपॉजिट फॉर्म -->
+  <div class="form-container" id="depositFormBox">
+    <div class="form-header-row">
+      <h3>Deposit Form (डिपॉजिट फॉर्म)</h3>
+      <button type="button" class="back-btn" onclick="backToCrewInfo()">← Crew Info</button>
+    </div>
+    <form id="newDepositForm" onsubmit="submitDepositForm(event)">
+      <div class="form-group">
+        <label for="depositCrewId">1. CREW ID:</label>
+        <input type="text" id="depositCrewId" maxlength="7" placeholder="SDL1234" required>
+        <span id="deposit-status-msg"></span>
+      </div>
+      <div class="form-group">
+        <label for="depositRecordId">2. RECORD ID:</label>
+        <input type="text" id="depositRecordId" placeholder="RECORD ID यहाँ आएगा" readonly required>
+      </div>
+      <div class="form-group">
+        <label for="depositDate">3. DATE:</label>
+        <input type="date" id="depositDate" required>
+      </div>
+      <div class="form-group">
+        <label for="signOffTime">4. SIGN OFF TIME:</label>
+        <input type="time" id="signOffTime" required>
+      </div>
+      <div class="equipment-section">
+        <div class="equipment-row" data-deposit-equip="walkiTalki">
+          <button type="button" class="equip-btn" onclick="openEquipmentInput('dep-walkiTalki')">Walki Talki</button>
+          <input type="text" id="issued-dep-walkiTalki" class="issued-readonly-input" placeholder="ISSUED WT" readonly tabindex="-1">
+          <input type="text" id="input-dep-walkiTalki" class="dynamic-input" placeholder="नया नंबर लिखें...">
+          <span id="badge-dep-walkiTalki" class="saved-badge">✓</span>
+        </div>
+        <div class="equipment-row" data-deposit-equip="spareBa">
+          <button type="button" class="equip-btn" onclick="toggleSpareBaSelect('select-dep-spareBa')">SPARE BA</button>
+          <select id="select-dep-spareBa" class="yes-no-select" style="display:none;">
+            <option value="">-- चुनें (YES/NO) --</option>
+            <option value="YES">YES</option>
+            <option value="NO">NO</option>
+          </select>
+        </div>
+        <div class="equipment-row" data-deposit-equip="detonator">
+          <button type="button" class="equip-btn" onclick="openEquipmentInput('dep-detonator')">Detonator</button>
+          <input type="text" id="issued-dep-detonator" class="issued-readonly-input" placeholder="ISSUED DET" readonly tabindex="-1">
+          <input type="text" id="input-dep-detonator" class="dynamic-input" placeholder="नया नंबर लिखें...">
+          <span id="badge-dep-detonator" class="saved-badge">✓</span>
+        </div>
+        <div class="equipment-row" data-deposit-equip="fsd">
+          <button type="button" class="equip-btn" onclick="openEquipmentInput('dep-fsd')">FSD</button>
+          <input type="text" id="issued-dep-fsd" class="issued-readonly-input" placeholder="ISSUED FSD" readonly tabindex="-1">
+          <input type="text" id="input-dep-fsd" class="dynamic-input" placeholder="नया नंबर लिखें...">
+          <span id="badge-dep-fsd" class="saved-badge">✓</span>
+        </div>
+      </div>
+      <button type="submit" class="submit-deposit-btn" id="submitDepositBtn">Submit Deposit</button>
+    </form>
+  </div>
+
+  <!-- इशूइंग फॉर्म -->
+  <div class="form-container" id="issueFormBox">
+    <div class="form-header-row">
+      <h3>Issue Form (इशू फॉर्म)</h3>
+      <button type="button" class="back-btn" onclick="backToCrewInfo()">← Crew Info</button>
+    </div>
+    <div class="crew-summary" id="issueCrewSummary"></div>
+    <form id="newIssueForm" onsubmit="submitIssueForm(event)">
+      <div class="form-group"><label for="issueDate">1. Date:</label><input type="date" id="issueDate" required></div>
+      <div class="form-group"><label for="toTime">2. TO Time:</label><input type="time" id="toTime" required></div>
+      <div class="form-group">
+        <label>3. Direction:</label>
+        <div class="option-group">
+          <button type="button" class="option-btn" id="btn-up" onclick="selectDirection('UP')">UP (अप)</button>
+          <button type="button" class="option-btn" id="btn-down" onclick="selectDirection('DOWN')">DOWN (डाउन)</button>
+        </div>
+        <input type="hidden" id="direction" required>
+      </div>
+      <div class="form-group">
+        <label>4. Service type:</label>
+        <div class="option-group">
+          <button type="button" class="option-btn" id="btn-goods" onclick="selectServiceType('GOODS')">GOODS (गुड्स)</button>
+          <button type="button" class="option-btn" id="btn-coaching" onclick="selectServiceType('COACHING')">COACHING (कोचिंग)</button>
+        </div>
+        <input type="hidden" id="serviceType" required>
+      </div>
+      <div class="equipment-section">
+        <div class="equipment-row" data-issue-equip="walkiTalki">
+          <button type="button" class="equip-btn" onclick="openEquipmentInput('walkiTalki')">Walki Talki</button>
+          <input type="text" id="input-walkiTalki" class="dynamic-input" placeholder="Walki Talki लिखें व Enter दबाएं...">
+          <span id="badge-walkiTalki" class="saved-badge">✓</span>
+        </div>
+        <div class="equipment-row" data-issue-equip="spareBa">
+          <button type="button" class="equip-btn" onclick="toggleSpareBaSelect('select-spareBa')">SPARE BA</button>
+          <select id="select-spareBa" class="yes-no-select" style="display:none;">
+            <option value="">-- चुनें (YES/NO) --</option>
+            <option value="YES">YES</option>
+            <option value="NO">NO</option>
+          </select>
+        </div>
+        <div class="equipment-row" data-issue-equip="detonator">
+          <button type="button" class="equip-btn" onclick="openEquipmentInput('detonator')">Detonator</button>
+          <input type="text" id="input-detonator" class="dynamic-input" placeholder="Detonator लिखें व Enter दबाएं...">
+          <span id="badge-detonator" class="saved-badge">✓</span>
+        </div>
+        <div class="equipment-row" data-issue-equip="fsd">
+          <button type="button" class="equip-btn" onclick="openEquipmentInput('fsd')">FSD</button>
+          <input type="text" id="input-fsd" class="dynamic-input" placeholder="FSD लिखें व Enter दबाएं...">
+          <span id="badge-fsd" class="saved-badge">✓</span>
+        </div>
+      </div>
+      <button type="submit" class="submit-issue-btn" id="submitIssueBtn">Submit Issue</button>
+    </form>
+  </div>
+
+  <!-- पॉप-अप -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup-box">
+      <div class="popup-title" id="popupTitle">सफल!</div>
+      <div class="popup-body" id="popupBody"></div>
+      <div id="popupActions" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="popup-close-btn" onclick="closePopup()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSET TRACKER Active Issue Popup -->
+  <div class="popup-overlay" id="assetTrackerPopupOverlay" style="z-index:4000;">
+    <div class="popup-box" style="max-width:440px; text-align:left;">
+      <div class="popup-title" id="assetTrackerPopupTitle" style="text-align:center;">ACTIVE ISSUE STATUS</div>
+      <div class="popup-body" id="assetTrackerPopupBody"></div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="popup-close-btn" onclick="closeAssetTrackerPopup()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- डिपॉजिट फीडबैक पॉप-अप -->
+  <div class="popup-overlay" id="feedbackOverlay">
+    <div class="popup-box" style="max-width:440px; text-align:left;">
+      <div class="popup-title" style="text-align:center; color:var(--primary);">Equipment Working Feedback</div>
+      <div class="popup-body" style="margin-bottom:12px;">डिपॉजिट से पहले Walki Talki और FSD की कार्यप्रणाली दर्ज करें:</div>
+      <div id="fbWalkiBox" class="form-group" style="border:1px solid #dde6f0; padding:10px; border-radius:8px; background:#f8fafc;">
+        <label>Walki Talki Working:</label>
+        <div class="option-group">
+          <button type="button" class="option-btn" id="fbWtSat" onclick="setFeedbackStatus('wt', 'SATISFACTORY')">SATISFACTORY</button>
+          <button type="button" class="option-btn" id="fbWtUnsat" onclick="setFeedbackStatus('wt', 'NOT SATISFACTORY')">NOT SATISFACTORY</button>
+        </div>
+        <div id="fbWtIssueWrap" style="display:none; margin-top:8px;"><input type="text" id="fbWtIssue" placeholder="Walki Talki में क्या समस्या है?"></div>
+      </div>
+      <div id="fbFsdBox" class="form-group" style="border:1px solid #dde6f0; padding:10px; border-radius:8px; background:#f8fafc;">
+        <label>FSD Working:</label>
+        <div class="option-group">
+          <button type="button" class="option-btn" id="fbFsdSat" onclick="setFeedbackStatus('fsd', 'SATISFACTORY')">SATISFACTORY</button>
+          <button type="button" class="option-btn" id="fbFsdUnsat" onclick="setFeedbackStatus('fsd', 'NOT SATISFACTORY')">NOT SATISFACTORY</button>
+        </div>
+        <div id="fbFsdIssueWrap" style="display:none; margin-top:8px;"><input type="text" id="fbFsdIssue" placeholder="FSD में क्या समस्या है?"></div>
+      </div>
+      <div id="fbErrorMsg" style="color:var(--danger); font-size:12.5px; min-height:18px; margin-bottom:8px;"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="popup-close-btn" style="background:#64748b;" onclick="closeFeedbackModal()">Cancel</button>
+        <button type="button" class="popup-close-btn" style="background:var(--success);" onclick="confirmFeedbackAndSubmitDeposit()">Confirm & Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhvSwgSM5rYRiHDM5o6yPrEFQTbHThGwHhf-hl2uVgJEQWcIlS1R5QTywPVHBwWRmfYw/exec";
+    const CREW_ID_REGEX = /^SDL\d{4}$/;
+    const WALKIE_DETONATOR_DESIGNATIONS = new Set(["LPG", "LPP", "LPM", "SGD", "SGDP", "SHT", "SSHT", "GD", "GDM"]);
+    const FSD_ONLY_DESIGNATIONS = new Set(["ALP", "SALP"]);
+    const ALL_EQUIPMENT_KEYS = ["walkiTalki", "detonator", "fsd", "dep-walkiTalki", "dep-detonator", "dep-fsd"];
+
+    let gateSessionToken = "";
+    let gateAccessPin = "";
+    let gateEmailValue = "";
+    let isOtpVerifiedForPin = false;
+    let verifiedOtpKey = "";
+    let otpVerifyTimer = null;
+    let pendingPopupConfirmCallback = null;
+    let currentDepositDesignation = "";
+    let pendingDepositPayload = null;
+    let feedbackState = { wtStatus: "", wtIssue: "", fsdStatus: "", fsdIssue: "", showWt: true, showFsd: true };
+    const crewSearchTimers = {};
+    const lastSearchedCrewId = {};
+
+    function toUpper(val) { return val ? val.toString().trim().toUpperCase() : ""; }
+    function cleanDigits(val) { return val ? val.toString().replace(/\D/g, "").trim() : ""; }
+
+    function toggleSpareBaSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.style.display = "inline-block";
+      sel.focus();
+    }
+
+    function formatCrewIdInput(raw) {
+      const cleaned = (raw || "").toString().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!cleaned) return "";
+      let prefix = "";
+      let digits = "";
+      for (let i = 0; i < cleaned.length; i++) {
+        const ch = cleaned[i];
+        if (prefix.length < 3) {
+          const expected = "SDL"[prefix.length];
+          if (ch === expected) prefix += ch;
+        } else if (/\d/.test(ch) && digits.length < 4) {
+          digits += ch;
+        }
+      }
+      return prefix + digits;
+    }
+
+    function bindAutoCrewIdSearch(inputId, onComplete, statusId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+
+      const trigger = (force = false) => {
+        const formatted = formatCrewIdInput(el.value);
+        el.value = formatted;
+        if (!CREW_ID_REGEX.test(formatted)) {
+          if (statusId && formatted.length > 0) {
+            const st = document.getElementById(statusId);
+            if (st) { st.style.color = "var(--danger)"; st.textContent = "फ़ॉर्मेट: SDL1234"; }
+          }
+          return;
+        }
+        if (!force && lastSearchedCrewId[inputId] === formatted) return;
+        lastSearchedCrewId[inputId] = formatted;
+        onComplete();
+      };
+
+      el.addEventListener("input", () => {
+        const formatted = formatCrewIdInput(el.value);
+        el.value = formatted;
+        clearTimeout(crewSearchTimers[inputId]);
+        if (CREW_ID_REGEX.test(formatted)) {
+          crewSearchTimers[inputId] = setTimeout(() => trigger(false), 350);
+        }
+      });
+
+      el.addEventListener("paste", () => {
+        setTimeout(() => {
+          const formatted = formatCrewIdInput(el.value);
+          el.value = formatted;
+          if (CREW_ID_REGEX.test(formatted)) trigger(true);
+        }, 0);
+      });
+
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          clearTimeout(crewSearchTimers[inputId]);
+          trigger(true);
+        }
+      });
+    }
+
+    function resetOtpVerificationState() {
+      isOtpVerifiedForPin = false;
+      verifiedOtpKey = "";
+      const pinEl = document.getElementById("gateEmailPin");
+      if (pinEl) { pinEl.value = ""; pinEl.disabled = true; }
+    }
+
+    function handleOtpInputChange() {
+      const email = document.getElementById("gateEmail").value.trim().toLowerCase();
+      const otpEl = document.getElementById("gateOtp");
+      const otp = cleanDigits(otpEl.value);
+      otpEl.value = otp;
+      if (`${email}|${otp}` !== verifiedOtpKey) resetOtpVerificationState();
+      if (otpVerifyTimer) clearTimeout(otpVerifyTimer);
+      if (/^\d{6}$/.test(otp) && email) otpVerifyTimer = setTimeout(() => validateOtpBeforePin(false), 300);
+    }
+
+    function validateOtpBeforePin(focusPin = true) {
+      const email = document.getElementById("gateEmail").value.trim().toLowerCase();
+      const otp = cleanDigits(document.getElementById("gateOtp").value);
+      const msg = document.getElementById("gateMsg");
+      const pinEl = document.getElementById("gateEmailPin");
+      if (!email || !/^\d{6}$/.test(otp)) { resetOtpVerificationState(); return Promise.resolve(false); }
+      msg.style.color = "var(--primary)";
+      msg.textContent = "OTP सत्यापित हो रहा है...";
+      return fetch(`${SCRIPT_URL}?action=verifyOtp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(otp)}`)
+        .then(r => r.text())
+        .then(text => {
+          let res = null;
+          try { res = JSON.parse(text); } catch (_) { res = null; }
+          if (res && res.valid) {
+            isOtpVerifiedForPin = true; verifiedOtpKey = `${email}|${otp}`; pinEl.disabled = false;
+            msg.style.color = "var(--success)"; msg.textContent = "✓ OTP मान्य है। अब PIN [CCC] दर्ज करें।";
+            if (focusPin) pinEl.focus();
+            return true;
+          }
+          resetOtpVerificationState();
+          msg.style.color = "var(--danger)"; msg.textContent = (res && res.reason) || "OTP गलत या समाप्त हो चुका है।";
+          return false;
+        })
+        .catch(() => { resetOtpVerificationState(); msg.style.color = "var(--danger)"; msg.textContent = "OTP सत्यापन में त्रुटि।"; return false; });
+    }
+
+    function openMainStartPage() {
+      document.getElementById("issueFormBox").style.display = "none";
+      document.getElementById("depositFormBox").style.display = "none";
+      document.getElementById("gateMsg").textContent = "";
+      document.getElementById("gateOverlay").style.display = "flex";
+      loadStockDistribution();
+    }
+
+    function setStockCell(key, val) { const el = document.querySelector(`[data-stock="${key}"]`); if (el) el.textContent = String(val ?? 0); }
+
+    function loadStockDistribution() {
+      fetch(`${SCRIPT_URL}?action=stockSummary`).then(r => r.json()).then(data => {
+        if (!data || data.status !== "success") return;
+        const { supplied: sup = {}, issued: iss = {}, available: avl = {} } = data;
+        setStockCell("sup-wt", sup.walkiTalki ?? 0); setStockCell("sup-fsd", sup.fsd ?? 0); setStockCell("sup-det", sup.detonator ?? 0);
+        setStockCell("iss-wt", iss.walkiTalki ?? 0); setStockCell("iss-fsd", iss.fsd ?? 0); setStockCell("iss-det", iss.detonator ?? 0);
+        setStockCell("avl-wt", avl.walkiTalki ?? 0); setStockCell("avl-fsd", avl.fsd ?? 0); setStockCell("avl-det", avl.detonator ?? 0);
+      }).catch(() => {});
+    }
+
+    function closeAssetTrackerPopup() { document.getElementById("assetTrackerPopupOverlay").style.display = "none"; }
+
+    function showAssetTrackerIssuePopup(crewId, crewName, crewDesignation, activeData) {
+      const titleEl = document.getElementById("assetTrackerPopupTitle");
+      const bodyEl = document.getElementById("assetTrackerPopupBody");
+      const desig = toUpper((activeData && activeData.designation) || crewDesignation);
+      const pendingItems = Array.isArray(activeData && activeData.pendingItems) ? activeData.pendingItems : [];
+      if (activeData && activeData.hasActiveIssue && pendingItems.length > 0) {
+        const itemsHtml = pendingItems.map(item => `<strong>${toUpper(item.label)}:</strong> ${toUpper(item.value)}`).join("<br>");
+        titleEl.textContent = "⚠️ सामान डिपॉजिट होना बाकी है"; titleEl.classList.add("error");
+        bodyEl.innerHTML = `<strong>Crew ID:</strong> ${crewId}<br><strong>Crew Name:</strong> ${crewName || "-"}<br><strong>Designation:</strong> ${desig || "-"}<br><strong>Record ID:</strong> ${toUpper(activeData.recordId) || "-"}<br><strong>Issue Date:</strong> ${activeData.issueDate || "-"}<br><strong>TO Time:</strong> ${activeData.toTime || "-"}<br><hr style="border:none;border-top:1px solid #e2e8f0;margin:8px 0;">${itemsHtml}`;
+      } else {
+        titleEl.textContent = "✓ NO DUES"; titleEl.classList.remove("error");
+        bodyEl.innerHTML = `<strong>Crew ID:</strong> ${crewId}<br><strong>Crew Name:</strong> ${crewName || "-"}<br><strong>Designation:</strong> ${desig || "-"}<br><strong>Status:</strong> NO DUES`;
+      }
+      document.getElementById("assetTrackerPopupOverlay").style.display = "flex";
+    }
+
+    function fetchGateCrewDetails() {
+      const inputEl = document.getElementById("gateCrewId");
+      const nameEl = document.getElementById("gateCrewName");
+      const desigEl = document.getElementById("gateCrewDesignation");
+      const statusEl = document.getElementById("gate-crew-status");
+      const crewId = formatCrewIdInput(inputEl.value);
+      inputEl.value = crewId;
+      if (!CREW_ID_REGEX.test(crewId)) { nameEl.value = ""; desigEl.value = ""; statusEl.textContent = ""; return; }
+      statusEl.style.color = "var(--primary)"; statusEl.textContent = "खोजा जा रहा है...";
+      fetch(`${SCRIPT_URL}?id=${encodeURIComponent(crewId)}`).then(r => r.json()).then(data => {
+        if (data && data.status === "found") {
+          const crewName = toUpper(data.name); const crewDesignation = toUpper(data.designation);
+          nameEl.value = crewName; desigEl.value = crewDesignation;
+          statusEl.style.color = "var(--success)"; statusEl.textContent = "✓ मिला (Issue चेक...)";
+          document.getElementById("crewId").value = crewId; document.getElementById("crewName").value = crewName; document.getElementById("crewDesignation").value = crewDesignation;
+          return fetch(`${SCRIPT_URL}?action=activeIssue&id=${encodeURIComponent(crewId)}`).then(r => r.json()).then(activeData => {
+            const finalDesig = toUpper((activeData && activeData.designation) || crewDesignation);
+            desigEl.value = finalDesig; document.getElementById("crewDesignation").value = finalDesig;
+            statusEl.style.color = activeData && activeData.hasActiveIssue ? "var(--danger)" : "var(--success)";
+            statusEl.textContent = activeData && activeData.hasActiveIssue ? "⚠️ DUE" : "✓ NO DUES";
+            showAssetTrackerIssuePopup(crewId, crewName, finalDesig, activeData || { hasActiveIssue: false });
+          });
+        }
+        nameEl.value = ""; desigEl.value = ""; statusEl.style.color = "var(--danger)"; statusEl.textContent = "नहीं मिला";
+      }).catch(() => { statusEl.style.color = "var(--danger)"; statusEl.textContent = "त्रुटि"; });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStockDistribution();
+      bindAutoCrewIdSearch("gateCrewId", fetchGateCrewDetails, "gate-crew-status");
+      bindAutoCrewIdSearch("crewId", fetchCrewDetails, "status-msg");
+      bindAutoCrewIdSearch("depositCrewId", fetchDepositRecordId, "deposit-status-msg");
+    });
+
+    function requestEmailOtp(forceNew = false) {
+      const email = document.getElementById("gateEmail").value.trim().toLowerCase();
+      const msg = document.getElementById("gateMsg");
+      resetOtpVerificationState();
+      if (!email) { msg.style.color = "var(--danger)"; msg.textContent = "कृपया Email दर्ज करें।"; return; }
+      msg.style.color = "var(--primary)"; msg.textContent = forceNew ? "नया OTP भेजा जा रहा है..." : "OTP भेजा जा रहा है...";
+      fetch(`${SCRIPT_URL}?action=sendOtp&email=${encodeURIComponent(email)}${forceNew ? "&force=true" : ""}`)
+        .then(r => r.json()).then(res => {
+          if (res.status === "sent") {
+            msg.style.color = "var(--success)";
+            msg.textContent = res.reused ? `पहले से सक्रिय 24-घंटे वाला OTP ${res.email} पर उपलब्ध है।` : `नया OTP (24 घंटे मान्य) ${res.email} पर भेजा गया है।`;
+            document.getElementById("gateOtp").focus();
+          } else { msg.style.color = "var(--danger)"; msg.textContent = res.message || "OTP नहीं भेजा जा सका।"; }
+        }).catch(() => { msg.style.color = "var(--danger)"; msg.textContent = "सर्वर से OTP नहीं भेजा जा सका।"; });
+    }
+
+    async function verifyOtpAndPinFinal() {
+      const email = document.getElementById("gateEmail").value.trim().toLowerCase();
+      const otp = cleanDigits(document.getElementById("gateOtp").value);
+      const pinEl = document.getElementById("gateEmailPin");
+      const pin = cleanDigits(pinEl.value);
+      const msg = document.getElementById("gateMsg");
+      if (!email) { msg.style.color = "var(--danger)"; msg.textContent = "कृपया Email दर्ज करें।"; return; }
+      if (!/^\d{6}$/.test(otp)) { msg.style.color = "var(--danger)"; msg.textContent = "6 अंकों का OTP डालें।"; return; }
+      if (!isOtpVerifiedForPin || verifiedOtpKey !== `${email}|${otp}`) {
+        const otpOk = await validateOtpBeforePin(true);
+        if (!otpOk) return;
+        msg.style.color = "var(--danger)"; msg.textContent = "OTP मान्य है। अब PIN [CCC] दर्ज करके Submit दबाएं।"; return;
+      }
+      if (!/^\d{6}$/.test(pin)) { msg.style.color = "var(--danger)"; msg.textContent = "Daily 6-digit PIN [CCC] डालें।"; pinEl.focus(); return; }
+      msg.style.color = "var(--primary)"; msg.textContent = "सत्यापन हो रहा है...";
+      fetch(`${SCRIPT_URL}?action=verifyOtpAndPin&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(otp)}&pin=${encodeURIComponent(pin)}`)
+        .then(r => r.json()).then(res => {
+          if (res.valid) {
+            gateSessionToken = res.sessionToken; gateAccessPin = pin; gateEmailValue = email; msg.textContent = "";
+            document.getElementById("gateOverlay").style.display = "none"; backToCrewInfo();
+          } else { msg.style.color = "var(--danger)"; msg.textContent = res.reason || "OTP या PIN गलत है।"; }
+        }).catch(() => { msg.style.color = "var(--danger)"; msg.textContent = "सर्वर से सत्यापन नहीं हो सका।"; });
+    }
+
+    function backToCrewInfo() { document.getElementById("issueFormBox").style.display = "none"; document.getElementById("depositFormBox").style.display = "none"; document.getElementById("crewFormBox").style.display = "block"; }
+
+    function showPopup(title, messageHtml, isError = false, options = null) {
+      const titleEl = document.getElementById("popupTitle"); const bodyEl = document.getElementById("popupBody"); const actionsEl = document.getElementById("popupActions");
+      titleEl.textContent = title; titleEl.classList.toggle("error", isError); bodyEl.innerHTML = messageHtml; pendingPopupConfirmCallback = null;
+      if (options && options.confirmText) {
+        actionsEl.innerHTML = `<button type="button" class="popup-close-btn" style="background:#64748b;" onclick="closePopup()">${options.cancelText || "CANCEL"}</button><button type="button" class="popup-close-btn" style="background:${options.confirmColor || "var(--danger)"};" id="popupConfirmBtn">${options.confirmText}</button>`;
+        pendingPopupConfirmCallback = options.onConfirm || null;
+        document.getElementById("popupConfirmBtn").onclick = () => { const cb = pendingPopupConfirmCallback; closePopup(); if (typeof cb === "function") cb(); };
+      } else { actionsEl.innerHTML = `<button type="button" class="popup-close-btn" onclick="closePopup()">OK</button>`; }
+      document.getElementById("popupOverlay").style.display = "flex";
+    }
+
+    function closePopup() { pendingPopupConfirmCallback = null; document.getElementById("popupOverlay").style.display = "none"; }
+
+    function resetEquipmentInputs() {
+      ALL_EQUIPMENT_KEYS.forEach(key => {
+        const inputEl = document.getElementById(`input-${key}`); const badgeEl = document.getElementById(`badge-${key}`);
+        if (inputEl) { inputEl.value = ""; inputEl.readOnly = false; inputEl.style.display = "none"; inputEl.style.backgroundColor = "#fff"; }
+        if (badgeEl) badgeEl.style.display = "none";
+      });
+      ["walkiTalki", "detonator", "fsd"].forEach(k => { const issuedEl = document.getElementById(`issued-dep-${k}`); if (issuedEl) issuedEl.value = ""; });
+      const spareBaEl = document.getElementById("select-spareBa");
+      if (spareBaEl) { spareBaEl.value = ""; spareBaEl.style.display = "none"; }
+      const depSpareBaEl = document.getElementById("select-dep-spareBa");
+      if (depSpareBaEl) { depSpareBaEl.value = ""; depSpareBaEl.style.display = "none"; }
+    }
+
+    function setIssueEquipmentVisibility(key, isVisible) { const rowEl = document.querySelector(`.equipment-row[data-issue-equip="${key}"]`); if (rowEl) rowEl.style.display = isVisible ? "flex" : "none"; }
+    function applyIssueEquipmentByDesignation(designation) {
+      const desig = toUpper(designation);
+      if (WALKIE_DETONATOR_DESIGNATIONS.has(desig)) {
+        setIssueEquipmentVisibility("walkiTalki", true); setIssueEquipmentVisibility("spareBa", true);
+        setIssueEquipmentVisibility("detonator", true); setIssueEquipmentVisibility("fsd", false);
+      } else if (FSD_ONLY_DESIGNATIONS.has(desig)) {
+        setIssueEquipmentVisibility("walkiTalki", false); setIssueEquipmentVisibility("spareBa", false);
+        setIssueEquipmentVisibility("detonator", false); setIssueEquipmentVisibility("fsd", true);
+      } else {
+        setIssueEquipmentVisibility("walkiTalki", true); setIssueEquipmentVisibility("spareBa", true);
+        setIssueEquipmentVisibility("detonator", true); setIssueEquipmentVisibility("fsd", true);
+      }
+    }
+
+    function setDepositEquipmentVisibility(key, isVisible) { const rowEl = document.querySelector(`.equipment-row[data-deposit-equip="${key}"]`); if (rowEl) rowEl.style.display = isVisible ? "flex" : "none"; }
+    function applyDepositEquipmentByDesignation(designation) {
+      const desig = toUpper(designation);
+      if (WALKIE_DETONATOR_DESIGNATIONS.has(desig)) {
+        setDepositEquipmentVisibility("walkiTalki", true); setDepositEquipmentVisibility("spareBa", true);
+        setDepositEquipmentVisibility("detonator", true); setDepositEquipmentVisibility("fsd", false);
+      } else if (FSD_ONLY_DESIGNATIONS.has(desig)) {
+        setDepositEquipmentVisibility("walkiTalki", false); setDepositEquipmentVisibility("spareBa", false);
+        setDepositEquipmentVisibility("detonator", false); setDepositEquipmentVisibility("fsd", true);
+      } else {
+        setDepositEquipmentVisibility("walkiTalki", true); setDepositEquipmentVisibility("spareBa", true);
+        setDepositEquipmentVisibility("detonator", true); setDepositEquipmentVisibility("fsd", true);
+      }
+    }
+
+    function clearAllForms() {
+      currentDepositDesignation = "";
+      Object.keys(lastSearchedCrewId).forEach(k => delete lastSearchedCrewId[k]);
+      document.getElementById("crewForm").reset(); document.getElementById("status-msg").textContent = "";
+      document.getElementById("gateCrewId").value = ""; document.getElementById("gateCrewName").value = ""; document.getElementById("gateCrewDesignation").value = ""; document.getElementById("gate-crew-status").textContent = "";
+      resetEquipmentInputs(); document.getElementById("newIssueForm").reset(); document.getElementById("direction").value = ""; document.getElementById("serviceType").value = "";
+      document.querySelectorAll(".option-btn").forEach(btn => btn.classList.remove("active")); document.getElementById("issueFormBox").style.display = "none";
+      document.getElementById("newDepositForm").reset(); document.getElementById("deposit-status-msg").textContent = ""; document.getElementById("depositFormBox").style.display = "none";
+      document.getElementById("crewFormBox").style.display = "block"; loadStockDistribution();
+    }
+
+    function openEquipmentInput(key) { const inputEl = document.getElementById(`input-${key}`); if (!inputEl) return; inputEl.style.display = "inline-block"; inputEl.readOnly = false; inputEl.style.backgroundColor = "#fff"; inputEl.focus(); }
+    function lockEquipmentInput(inputEl, badgeEl) { const upperVal = toUpper(inputEl.value); inputEl.value = upperVal; if (upperVal !== "") { inputEl.readOnly = true; inputEl.style.backgroundColor = "#e9f7ef"; if (badgeEl) badgeEl.style.display = "inline"; } }
+
+    ALL_EQUIPMENT_KEYS.forEach(key => {
+      const inputEl = document.getElementById(`input-${key}`); const badgeEl = document.getElementById(`badge-${key}`);
+      if (!inputEl) return;
+      inputEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lockEquipmentInput(inputEl, badgeEl); } });
+      inputEl.addEventListener("blur", () => { if (!inputEl.readOnly && toUpper(inputEl.value) !== "") lockEquipmentInput(inputEl, badgeEl); });
+    });
+
+    function showDuesPopupForCrew(crewId, crewName, crewDesignation, activeData) {
+      const pendingItems = Array.isArray(activeData && activeData.pendingItems) ? activeData.pendingItems : [];
+      if (activeData && activeData.hasActiveIssue && pendingItems.length > 0) {
+        const itemsHtml = pendingItems.map(item => `<strong>${toUpper(item.label)}:</strong> ${toUpper(item.value)}`).join("<br>");
+        showPopup("⚠️ पहले से सामान इशू है!", `<strong>Crew ID:</strong> ${crewId} (${crewName})<br><strong>Record ID:</strong> ${activeData.recordId || "-"}<br>${itemsHtml}<br><br>क्या Issuing फॉर्म खोलना है?`, true, {
+          cancelText: "CANCEL", confirmText: "CONTINUE TO ISSUE", confirmColor: "var(--danger)", onConfirm: () => renderIssueFormBox(crewId, crewName, crewDesignation)
+        });
+      } else {
+        showPopup("NO DUES", `<strong>Crew ID:</strong> ${crewId} (${crewName})<br><strong>Designation:</strong> ${crewDesignation || "-"}`, false, {
+          cancelText: "CLOSE", confirmText: "OPEN ISSUING FORM", confirmColor: "var(--primary)", onConfirm: () => renderIssueFormBox(crewId, crewName, crewDesignation)
+        });
+      }
+    }
+
+    function fetchCrewDetails() {
+      const crewIdInput = document.getElementById("crewId"); const crewId = formatCrewIdInput(crewIdInput.value); crewIdInput.value = crewId;
+      if (!CREW_ID_REGEX.test(crewId)) return;
+      document.getElementById("status-msg").style.color = "var(--primary)"; document.getElementById("status-msg").textContent = "डेटा खोजा जा रहा है...";
+      fetch(`${SCRIPT_URL}?id=${encodeURIComponent(crewId)}`).then(r => r.json()).then(data => {
+        if (data.status === "found") {
+          const crewName = toUpper(data.name); const crewDesignation = toUpper(data.designation);
+          document.getElementById("crewName").value = crewName; document.getElementById("crewDesignation").value = crewDesignation; document.getElementById("status-msg").textContent = "";
+          return fetch(`${SCRIPT_URL}?action=activeIssue&id=${encodeURIComponent(crewId)}`).then(r => r.json()).then(activeData => showDuesPopupForCrew(crewId, crewName, crewDesignation, activeData || { hasActiveIssue: false }));
+        }
+        document.getElementById("status-msg").style.color = "var(--danger)"; document.getElementById("status-msg").textContent = "Crew ID नहीं मिली।";
+      });
+    }
+
+    function renderIssueFormBox(crewId, crewName, crewDesignation) {
+      document.getElementById("crewFormBox").style.display = "none"; document.getElementById("depositFormBox").style.display = "none";
+      document.getElementById("issueCrewSummary").innerHTML = `<strong>Crew ID:</strong> ${crewId}<br><strong>Crew Name:</strong> ${crewName}<br><strong>Designation:</strong> ${crewDesignation}`;
+      applyIssueEquipmentByDesignation(crewDesignation);
+      if (!document.getElementById("issueDate").value) document.getElementById("issueDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("issueFormBox").style.display = "block";
+    }
+
+    function openDepositForm() {
+      document.getElementById("crewFormBox").style.display = "none"; document.getElementById("issueFormBox").style.display = "none";
+      const mainCrewId = formatCrewIdInput(document.getElementById("crewId").value);
+      currentDepositDesignation = toUpper(document.getElementById("crewDesignation").value);
+      if (!document.getElementById("depositDate").value) document.getElementById("depositDate").value = new Date().toISOString().split("T")[0];
+      applyDepositEquipmentByDesignation(currentDepositDesignation);
+      document.getElementById("depositFormBox").style.display = "block";
+      if (CREW_ID_REGEX.test(mainCrewId)) { document.getElementById("depositCrewId").value = mainCrewId; fetchDepositRecordId(); }
+    }
+
+    function fetchDepositRecordId() {
+      const crewId = formatCrewIdInput(document.getElementById("depositCrewId").value);
+      document.getElementById("depositCrewId").value = crewId;
+      if (!CREW_ID_REGEX.test(crewId)) return;
+      fetch(`${SCRIPT_URL}?action=depositRecordId&id=${encodeURIComponent(crewId)}`).then(r => r.json()).then(data => {
+        if (data.status === "found") {
+          document.getElementById("depositRecordId").value = toUpper(data.recordId);
+          currentDepositDesignation = toUpper(document.getElementById("crewDesignation").value) || toUpper(data.designation);
+          applyDepositEquipmentByDesignation(currentDepositDesignation);
+          document.getElementById("issued-dep-walkiTalki").value = toUpper(data.issuedWalkiTalki) || "-";
+          document.getElementById("issued-dep-detonator").value = toUpper(data.issuedDetonator) || "-";
+          document.getElementById("issued-dep-fsd").value = toUpper(data.issuedFsd) || "-";
+          if (data.issuedWalkiTalki) openEquipmentInput("dep-walkiTalki");
+          if (data.issuedDetonator) openEquipmentInput("dep-detonator");
+          if (data.issuedFsd) openEquipmentInput("dep-fsd");
+        }
+      });
+    }
+
+    function selectDirection(dir) { document.getElementById("direction").value = dir; document.getElementById("btn-up").classList.toggle("active", dir === "UP"); document.getElementById("btn-down").classList.toggle("active", dir === "DOWN"); }
+    function selectServiceType(type) { document.getElementById("serviceType").value = type; document.getElementById("btn-goods").classList.toggle("active", type === "GOODS"); document.getElementById("btn-coaching").classList.toggle("active", type === "COACHING"); }
+
+    function setFeedbackStatus(equip, status) {
+      if (equip === "wt") { feedbackState.wtStatus = status; document.getElementById("fbWtSat").classList.toggle("active", status === "SATISFACTORY"); document.getElementById("fbWtUnsat").classList.toggle("active", status === "NOT SATISFACTORY"); document.getElementById("fbWtIssueWrap").style.display = status === "NOT SATISFACTORY" ? "block" : "none"; }
+      else { feedbackState.fsdStatus = status; document.getElementById("fbFsdSat").classList.toggle("active", status === "SATISFACTORY"); document.getElementById("fbFsdUnsat").classList.toggle("active", status === "NOT SATISFACTORY"); document.getElementById("fbFsdIssueWrap").style.display = status === "NOT SATISFACTORY" ? "block" : "none"; }
+    }
+
+    function openFeedbackModal(desig, wtVal, fsdVal) {
+      const d = toUpper(desig);
+      const showFsd = FSD_ONLY_DESIGNATIONS.has(d) || (!WALKIE_DETONATOR_DESIGNATIONS.has(d) && Boolean(fsdVal));
+      const showWt = !FSD_ONLY_DESIGNATIONS.has(d) || Boolean(wtVal);
+      feedbackState = { wtStatus: showWt ? "" : "-", wtIssue: "", fsdStatus: showFsd ? "" : "-", fsdIssue: "", showWt, showFsd };
+      document.getElementById("fbWalkiBox").style.display = showWt ? "block" : "none"; document.getElementById("fbFsdBox").style.display = showFsd ? "block" : "none";
+      document.getElementById("fbErrorMsg").textContent = "";
+      document.getElementById("feedbackOverlay").style.display = "flex";
+    }
+
+    function closeFeedbackModal() { pendingDepositPayload = null; document.getElementById("feedbackOverlay").style.display = "none"; }
+
+    function confirmFeedbackAndSubmitDeposit() {
+      const errEl = document.getElementById("fbErrorMsg");
+      const wtIssue = toUpper(document.getElementById("fbWtIssue").value);
+      const fsdIssue = toUpper(document.getElementById("fbFsdIssue").value);
+
+      if (feedbackState.showWt && !feedbackState.wtStatus) { errEl.textContent = "Walki Talki का status चुनें।"; return; }
+      if (feedbackState.showWt && feedbackState.wtStatus === "NOT SATISFACTORY" && !wtIssue) { errEl.textContent = "Walki Talki की समस्या लिखें।"; return; }
+      if (feedbackState.showFsd && !feedbackState.fsdStatus) { errEl.textContent = "FSD का status चुनें।"; return; }
+      if (feedbackState.showFsd && feedbackState.fsdStatus === "NOT SATISFACTORY" && !fsdIssue) { errEl.textContent = "FSD की समस्या लिखें।"; return; }
+
+      const payload = {
+        ...pendingDepositPayload,
+        email: gateEmailValue,
+        sessionToken: gateSessionToken,
+        accessPin: gateAccessPin,
+        walkiTalkiStatus: feedbackState.showWt ? feedbackState.wtStatus : "-",
+        walkiTalkiIssue: feedbackState.showWt && feedbackState.wtStatus === "NOT SATISFACTORY" ? wtIssue : "",
+        fsdStatus: feedbackState.showFsd ? feedbackState.fsdStatus : "-",
+        fsdIssue: feedbackState.showFsd && feedbackState.fsdStatus === "NOT SATISFACTORY" ? fsdIssue : ""
+      };
+      document.getElementById("feedbackOverlay").style.display = "none";
+      fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+        .then(() => { clearAllForms(); showPopup("डिपॉजिट सबमिट हो गया!", `RECORD ID: <strong>${payload.recordId}</strong> अपडेट हो गया।`); });
+    }
+
+    function submitIssueForm(event) {
+      event.preventDefault();
+      const crewDesignation = toUpper(document.getElementById("crewDesignation").value);
+      const spareBa = FSD_ONLY_DESIGNATIONS.has(crewDesignation) ? "" : toUpper(document.getElementById("select-spareBa").value);
+      const payload = {
+        formType: "ISSUE",
+        email: gateEmailValue,
+        sessionToken: gateSessionToken,
+        accessPin: gateAccessPin,
+        crewId: formatCrewIdInput(document.getElementById("crewId").value),
+        crewName: toUpper(document.getElementById("crewName").value),
+        crewDesignation,
+        issueDate: toUpper(document.getElementById("issueDate").value),
+        toTime: toUpper(document.getElementById("toTime").value),
+        direction: toUpper(document.getElementById("direction").value),
+        serviceType: toUpper(document.getElementById("serviceType").value),
+        walkiTalki: FSD_ONLY_DESIGNATIONS.has(crewDesignation) ? "" : toUpper(document.getElementById("input-walkiTalki").value),
+        spareBa,
+        detonator: FSD_ONLY_DESIGNATIONS.has(crewDesignation) ? "" : toUpper(document.getElementById("input-detonator").value),
+        fsd: WALKIE_DETONATOR_DESIGNATIONS.has(crewDesignation) ? "" : toUpper(document.getElementById("input-fsd").value)
+      };
+      fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+        .then(() => { clearAllForms(); showPopup("डेटा सबमिट हो गया!", "Dashboard शीट में सेव हो गया।"); });
+    }
+
+    function submitDepositForm(event) {
+      event.preventDefault();
+      const crewId = formatCrewIdInput(document.getElementById("depositCrewId").value);
+      const recordId = toUpper(document.getElementById("depositRecordId").value);
+      const desigForPopup = toUpper(document.getElementById("crewDesignation").value) || currentDepositDesignation;
+      const spareBox = FSD_ONLY_DESIGNATIONS.has(desigForPopup) ? "" : toUpper(document.getElementById("select-dep-spareBa").value);
+      const walkiTalki = toUpper(document.getElementById("input-dep-walkiTalki").value) || (document.getElementById("issued-dep-walkiTalki").value !== "-" ? toUpper(document.getElementById("issued-dep-walkiTalki").value) : "");
+      const detonator = toUpper(document.getElementById("input-dep-detonator").value) || (document.getElementById("issued-dep-detonator").value !== "-" ? toUpper(document.getElementById("issued-dep-detonator").value) : "");
+      const fsd = toUpper(document.getElementById("input-dep-fsd").value) || (document.getElementById("issued-dep-fsd").value !== "-" ? toUpper(document.getElementById("issued-dep-fsd").value) : "");
+      pendingDepositPayload = { formType: "DEPOSIT", crewId, recordId, depositDate: toUpper(document.getElementById("depositDate").value), signOffTime: toUpper(document.getElementById("signOffTime").value), walkiTalki, detonator, fsd, spareBox };
+      openFeedbackModal(desigForPopup, walkiTalki, fsd);
+    }
+  </script>
+</body>
+</html>
